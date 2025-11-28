@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career/Wealth Forecast - Protected</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better readability and card appearance */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        /* Ensure multiline text wraps correctly */
+        .whitespace-pre-wrap {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <!-- Main Content Container -->
+    <div id="app" class="w-full max-w-4xl bg-white shadow-2xl rounded-2xl p-6 md:p-10 transition-all duration-300">
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-2 border-b pb-2">ETZR Fengshui Chart</h1>
+        
+        <!-- Google Sheet Edit Link -->
+        <p class="text-sm text-gray-500 mb-6 flex items-center justify-between">
+            <span>Secured Content Viewer</span> 
+            <a id="edit-sheet-link" href="#" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-medium transition duration-150 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                Edit Source Data
+            </a>
+        </p>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="text-center p-8 hidden">
+            <svg class="animate-spin h-8 w-8 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="mt-4 text-gray-600">Loading data...</p>
+        </div>
+
+        <!-- Password Protection Screen -->
+        <div id="password-screen" class="space-y-6">
+            <div class="bg-indigo-50 p-6 rounded-xl shadow-inner border border-indigo-200">
+                <p class="text-lg font-semibold text-indigo-700 mb-4">Access Restricted</p>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <input type="password" id="password-input" placeholder="Enter Password"
+                           class="flex-grow p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    <button id="submit-button" onclick="checkPassword()"
+                            class="w-full md:w-auto px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-150">
+                        Unlock Content
+                    </button>
+                </div>
+                <p id="error-message" class="text-red-500 mt-3 hidden text-sm"></p>
+            </div>
+        </div>
+
+        <!-- Data Display Area (Hidden initially) -->
+        <div id="data-display" class="hidden">
+            <h2 class="text-2xl font-bold text-gray-700 mb-6">Year-by-Year Breakdown</h2>
+            <div id="cards-container" class="space-y-6">
+                <!-- Cards will be dynamically inserted here -->
+            </div>
+            <p class="mt-6 text-xs text-gray-500 italic">Data last updated from Google Sheet: <span id="last-updated">N/A</span></p>
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const CORRECT_PASSWORD = "etzr";
+        const SPREADSHEET_ID = '1fYws74G88ehVF3gR8hppOtWa8YxidSeHiy6hpCy164o';
+        const SHEET_GID = '0'; // Assuming the data is on the first sheet (gid=0)
+        
+        // Query updated to select only columns A, B, C, D, E (A to E).
+        const QUERY = 'select A, B, C, D, E'; 
+        
+        // Google Visualization API endpoint for public data access
+        const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&tq=${encodeURIComponent(QUERY)}`;
+        
+        // Direct edit URL for the user
+        const EDIT_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit#gid=${SHEET_GID}`;
+
+        // --- DOM Elements ---
+        const passwordScreen = document.getElementById('password-screen');
+        const passwordInput = document.getElementById('password-input');
+        const errorMessage = document.getElementById('error-message');
+        const dataDisplay = document.getElementById('data-display');
+        const loadingState = document.getElementById('loading-state');
+        const cardsContainer = document.getElementById('cards-container');
+        const lastUpdatedSpan = document.getElementById('last-updated');
+        const editSheetLink = document.getElementById('edit-sheet-link');
+
+
+        // Set the edit link URL immediately
+        editSheetLink.href = EDIT_URL;
+
+        /**
+         * Checks the password entered by the user.
+         */
+        function checkPassword() {
+            const enteredPassword = passwordInput.value.trim();
+            if (enteredPassword === CORRECT_PASSWORD) {
+                // Password correct, hide screen and start loading data
+                passwordScreen.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                fetchSheetData();
+            } else {
+                // Password incorrect
+                errorMessage.textContent = 'Incorrect password. Please try again.';
+                errorMessage.classList.remove('hidden');
+                passwordInput.classList.add('border-red-500');
+                passwordInput.value = ''; // Clear input
+            }
+        }
+
+        /**
+         * Parses the non-standard JSON response from the Google Visualization API.
+         */
+        function parseGoogleSheetResponse(text) {
+            const jsonText = text.substring(
+                text.indexOf('({') + 1, 
+                text.lastIndexOf('})') + 1
+            );
+            return JSON.parse(jsonText);
+        }
+
+        /**
+         * Fetches data from the Google Sheet via the Gviz API endpoint.
+         */
+        async function fetchSheetData() {
+            try {
+                const response = await fetch(GVIZ_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const rawText = await response.text();
+                const data = parseGoogleSheetResponse(rawText);
+
+                if (data && data.table) {
+                    renderCards(data.table);
+                    const lastModified = new Date(data.sig * 1000).toLocaleString();
+                    lastUpdatedSpan.textContent = lastModified;
+                } else {
+                    throw new Error('Invalid data structure returned from Google Sheets.');
+                }
+                
+            } catch (error) {
+                console.error("Error fetching or parsing sheet data:", error);
+                loadingState.innerHTML = `<p class="text-red-500">Error loading data: ${error.message}. Please check the sheet link and sharing permissions (must be public).</p>`;
+                dataDisplay.classList.remove('hidden');
+            } finally {
+                loadingState.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Renders the fetched data as a series of cards (one card per row).
+         * @param {object} tableData - The table object from the Gviz response.
+         */
+        function renderCards(tableData) {
+            cardsContainer.innerHTML = ''; 
+
+            const columns = tableData.cols;
+            const rows = tableData.rows;
+
+            // Get the current year dynamically from the client's system clock.
+            const currentYear = new Date().getFullYear(); 
+
+            rows.forEach(row => {
+                let cardBodyHtml = '';
+                
+                // --- Card Styling and Header ---
+                const yearCell = row.c[0];
+                const year = yearCell && yearCell.v !== null ? yearCell.v : 'N/A';
+                
+                // Highlight the row if the year matches the current year.
+                const isCurrentYear = parseInt(year) === currentYear;
+                const cardClasses = isCurrentYear ? 
+                    'bg-indigo-50 border-2 border-indigo-500 shadow-2xl transition-shadow hover:shadow-3xl' : 
+                    'bg-white border border-gray-200 shadow-lg transition-shadow hover:shadow-xl';
+
+                cardBodyHtml += `<div class="p-6 rounded-xl ${cardClasses}">`;
+                
+                // Year becomes the main title
+                cardBodyHtml += `<h3 class="text-xl font-bold mb-4 ${isCurrentYear ? 'text-indigo-800' : 'text-gray-900'}">Year: ${year} ${isCurrentYear ? '(Current Year)' : ''}</h3>`;
+                
+                // --- Card Content (A:E) ---
+                // Loop through columns B to E (index 1 to columns.length - 1). 
+                for (let i = 1; i < columns.length; i++) {
+                    const label = columns[i].label || columns[i].id;
+                    const cell = row.c[i];
+                    const value = cell && cell.v !== null ? (cell.v || cell.f || '') : '—';
+                    
+                    // Style the last column (which is now E, the Reality column) differently
+                    const isRealityColumn = (i === columns.length - 1);
+                    const labelClasses = 'text-sm font-medium text-gray-500';
+                    let valueClasses = 'text-base text-gray-900 mt-0.5';
+                    
+                    if (isRealityColumn) {
+                         // Apply a distinct background to the Reality data
+                         valueClasses = 'text-base font-semibold text-gray-800 bg-yellow-50 p-2 rounded-lg mt-1';
+                    }
+
+                    cardBodyHtml += `
+                        <div class="py-2 border-b border-gray-100 last:border-b-0 ${isRealityColumn ? 'mt-3 border-t pt-3' : ''}">
+                            <p class="${labelClasses}">${label}:</p>
+                            <p class="${valueClasses} whitespace-pre-wrap">${value}</p>
+                        </div>`;
+                }
+                
+                cardBodyHtml += `</div>`; // Close card
+                cardsContainer.innerHTML += cardBodyHtml;
+            });
+
+            // Show the display area
+            dataDisplay.classList.remove('hidden');
+        }
+
+        // --- Event Listener ---
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Set focus on load
+        window.onload = () => {
+             passwordInput.focus();
+        };
+
+    </script>
+
+</body>
+</html>
