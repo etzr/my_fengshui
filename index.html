@@ -16,6 +16,22 @@
         .whitespace-pre-wrap {
             white-space: pre-wrap;
         }
+        /* Tab active/inactive styling */
+        .tab-active {
+            border-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5; /* indigo-600 */
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-color: transparent;
+            color: #6b7280; /* gray-500 */
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .tab-inactive:hover {
+            color: #4f46e5; /* indigo-600 */
+            border-color: #e0e7ff; /* indigo-100 */
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center p-4">
@@ -60,13 +76,99 @@
             </div>
         </div>
 
-        <!-- Data Display Area (Hidden initially) -->
-        <div id="data-display" class="hidden">
-            <h2 class="text-2xl font-bold text-gray-700 mb-6">Year-by-Year Breakdown</h2>
-            <div id="cards-container" class="space-y-6">
-                <!-- Cards will be dynamically inserted here -->
+        <!-- Unlocked Content Area (Hidden initially) -->
+        <div id="unlocked-content" class="hidden">
+            
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200 mb-6">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button id="message-tab-btn" onclick="showTab('message')" class="tab-button py-2 px-1 font-medium text-sm tab-active" role="tab">Message</button>
+                    <button id="chart-tab-btn" onclick="showTab('chart')" class="tab-button py-2 px-1 font-medium text-sm tab-inactive" role="tab">Chart</button>
+                </nav>
             </div>
-            <p class="mt-6 text-xs text-gray-500 italic">Data last updated from Google Sheet: <span id="last-updated">N/A</span></p>
+
+            <!-- Message Tab Content -->
+            <div id="message-tab-content" role="tabpanel" class="tab-content">
+                
+                <!-- CHAT LOG SECTION START: 卧龙分析详情 (Master's Analysis Details) -->
+                <div id="chat-log" class="p-4 bg-gray-50 rounded-xl shadow-xl border border-gray-200">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">卧龙分析详情 (Master's Analysis Details)</h2>
+                    
+                    <!-- Master's Initial Analysis -->
+                    <div class="mb-4 p-4 bg-white border border-indigo-200 rounded-lg shadow-md">
+                        <p class="font-semibold text-indigo-700 mb-1">Master:</p>
+                        <p class="text-sm text-gray-800 whitespace-pre-wrap">你好，谢谢对卧龙的信任，为你先生分析事业财运，我们采取以下指标做分析: 
+
+一，八字格局总论:
+己土日元生卯月春季，调侯用神甲癸丙，这个八字里没见甲癸丙透出来，等于是没有。
+巳蛇生辰龙时辰，这个叫蛇化青龙，这个是一个比较好的组合。
+戊辰，己巳，还有月令的丁卯同旬。
+己巳跟己丑日三合巳酉丑金局，酉金冲克月令卯木，这个是伤官驾驭七杀。格局成立。
+己丑日派出一个己坐年巳上，控制了这个巳火的印，要这个印。
+这个巳又透出一个戊坐到时辰的辰上，控制了这个辰水库财库。这样就是己丑也间接控制了戊辰财库。
+按纳音看，己丑日霹雳火，年与时辰的戊辰己巳大林木生霹雳火，月令丁卯炉中火助力霹雳火。
+不论如何看，日己丑能量都非常大，掌控全局。
+这些是这个八字的基本格局架构，术语多点，你可以作为简单了解，下面尽量少用术语，直接说信息。
+
+二，天时机遇论:
+这个八字蛇化青龙，好比是蛇化为龙，飞到天上，这个是一个好结构，天时占的好，富贵吉祥。
+
+三，地利格局论:
+月令的卯木七杀事业星被制服，事业资源丰富。
+时辰的辰财库也被自己控制住，这个是财富资源。
+这个八字就是事业的，财富的资源都有，名利之人。
+
+四，人和手段论:
+按纳音，按格局组合看，己丑日元都能量巨大，控制全局，手段高明，人和占的也好。
+
+五，职业天赋论:
+1，杀被食神制衡，或者是杀被伤官驾驭，这个合适的职业有医生，律师，法院，监察，军警，武术等主张健康，正义的职业！
+2，杀印组合，合适政府要员，军人，教师，培训等事业。
+3，时辰控制财库，这个合适从事经济经营，财团之类。
+这个命要么从政上班，要么抓财致富。或者是说年轻的时候中年以前侧重于事业发展。中年以后侧重于财富的积累！
+
+六，运年事业财运判断:
+1，9到19岁丙寅运，少年时代，不问事业工作，但是丙火这个印是调侯用神，利于学业优秀。
+2，19到29岁乙丑七杀运，平常阶段。
+3，29到39岁甲子运，调侯用神运，这个阶段不错，但是2019年马星年，犯太岁比较奔波劳累。今年庚子，伤官财年，财运可以，但是被疫情影响，也好不哪里去。2026丙午年，事业机遇年，好好把握！
+4，39到49岁癸亥运，调侯用神财运，这个阶段要机遇发达，财富增长，时辰的戊辰可以尽最大能量收集吸收财富。2031辛亥，2032壬子，2033癸丑，2034甲寅都是连续发达年！
+5，49到59岁的​壬戌运，偏财合月令，吉顺平稳运程。2042壬戌年，壬戌运壬戌年，这个叫岁运并临合月令丁卯，又冲时辰戊辰，冲合一起见这样的年不利，注意破财！
+6，59岁以后辛酉运，食神运晚年阶段，不谈事业工作财运了，前面的好运好年，足以足以！
+
+以上是对你先生的事业工作的分析，你有什么实际情况，或者他有什么问题，可以反馈，有什么计划也可以请他亲自摇卦占卜吉吉凶成败。规则如下！</p>
+                    </div>
+
+                    <!-- User Query -->
+                    <div class="mb-4 ml-8 p-4 bg-green-100 border border-green-300 rounded-lg shadow-md">
+                        <p class="font-semibold text-green-700 mb-1">ETZR:</p>
+                        <p class="text-sm text-gray-800 whitespace-pre-wrap">1是往技术方面
+2是往管理方面
+3是往自己创业
+4是投资理财
+请教这4个哪个比较好</p>
+                    </div>
+
+                    <!-- Master's Response -->
+                    <div class="mb-4 p-4 bg-white border border-indigo-200 rounded-lg shadow-md">
+                        <p class="font-semibold text-indigo-700 mb-1">Master:</p>
+                        <p class="text-sm text-gray-800 whitespace-pre-wrap">实际上12是一类，34是一类这个资料分析写的职业天赋论，基本是中年以前技术管理，中年以后求财运
+按运程说，39岁开始癸亥财运，那个时候可以理财求财富
+或者是可以做兼职，上班同时理财投资
+你说这四个，他都有天赋的，只是时间段落不同，侧重不同</p>
+                    </div>
+                </div>
+                <!-- CHAT LOG SECTION END -->
+
+            </div>
+
+            <!-- Chart Tab Content -->
+            <div id="chart-tab-content" role="tabpanel" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-gray-700 mb-6">Year-by-Year Breakdown</h2>
+                <div id="cards-container" class="space-y-6">
+                    <!-- Cards will be dynamically inserted here -->
+                </div>
+                <p class="mt-6 text-xs text-gray-500 italic">Data last updated from Google Sheet: <span id="last-updated">N/A</span></p>
+            </div>
         </div>
     </div>
 
@@ -89,15 +191,44 @@
         const passwordScreen = document.getElementById('password-screen');
         const passwordInput = document.getElementById('password-input');
         const errorMessage = document.getElementById('error-message');
-        const dataDisplay = document.getElementById('data-display');
         const loadingState = document.getElementById('loading-state');
+        const unlockedContent = document.getElementById('unlocked-content'); // Updated ID
         const cardsContainer = document.getElementById('cards-container');
         const lastUpdatedSpan = document.getElementById('last-updated');
         const editSheetLink = document.getElementById('edit-sheet-link');
+        
+        const messageTabContent = document.getElementById('message-tab-content');
+        const chartTabContent = document.getElementById('chart-tab-content');
+        const messageTabBtn = document.getElementById('message-tab-btn');
+        const chartTabBtn = document.getElementById('chart-tab-btn');
 
 
         // Set the edit link URL immediately
         editSheetLink.href = EDIT_URL;
+
+        /**
+         * Switches the active tab view.
+         * @param {string} tabName - 'message' or 'chart'.
+         */
+        function showTab(tabName) {
+            // Hide all content and reset all buttons
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('tab-inactive');
+            });
+
+            // Show selected content and set active button style
+            if (tabName === 'message') {
+                messageTabContent.classList.remove('hidden');
+                messageTabBtn.classList.add('tab-active');
+                messageTabBtn.classList.remove('tab-inactive');
+            } else if (tabName === 'chart') {
+                chartTabContent.classList.remove('hidden');
+                chartTabBtn.classList.add('tab-active');
+                chartTabBtn.classList.remove('tab-inactive');
+            }
+        }
 
         /**
          * Checks the password entered by the user.
@@ -109,6 +240,7 @@
                 passwordScreen.classList.add('hidden');
                 loadingState.classList.remove('hidden');
                 fetchSheetData();
+                showTab('message'); // Default to showing the message tab after unlock
             } else {
                 // Password incorrect
                 errorMessage.textContent = 'Incorrect password. Please try again.';
@@ -152,9 +284,10 @@
             } catch (error) {
                 console.error("Error fetching or parsing sheet data:", error);
                 loadingState.innerHTML = `<p class="text-red-500">Error loading data: ${error.message}. Please check the sheet link and sharing permissions (must be public).</p>`;
-                dataDisplay.classList.remove('hidden');
+                unlockedContent.classList.remove('hidden');
             } finally {
                 loadingState.classList.add('hidden');
+                unlockedContent.classList.remove('hidden');
             }
         }
 
@@ -217,8 +350,7 @@
                 cardsContainer.innerHTML += cardBodyHtml;
             });
 
-            // Show the display area
-            dataDisplay.classList.remove('hidden');
+            // Note: We don't show the unlockedContent here; it's handled in fetchSheetData/checkPassword.
         }
 
         // --- Event Listener ---
@@ -228,9 +360,11 @@
             }
         });
 
-        // Set focus on load
+        // Set focus on load and set initial tab styles
         window.onload = () => {
              passwordInput.focus();
+             // Ensure initial tab styling is correct on page load
+             showTab('message'); 
         };
 
     </script>
